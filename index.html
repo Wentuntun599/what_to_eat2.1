@@ -1,0 +1,1575 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>今天吃什么决策器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #fff;
+            font-size: 2.5rem;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .tab-btn {
+            padding: 12px 30px;
+            border: none;
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            font-size: 1rem;
+            cursor: pointer;
+            border-radius: 25px;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #f39c12, #e74c3c);
+            box-shadow: 0 4px 15px rgba(243, 156, 18, 0.4);
+        }
+
+        .tab-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* 数据管理面板 */
+        .management-panel {
+            background: #fff;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .panel-title {
+            font-size: 1.5rem;
+            color: #333;
+        }
+
+        .add-btn {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: transform 0.2s;
+        }
+
+        .add-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .filters {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-group label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .filter-group select {
+            padding: 8px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            outline: none;
+        }
+
+        .stall-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 15px;
+        }
+
+        .stall-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .stall-card:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+
+        .stall-info h3 {
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .stall-info .tags {
+            display: flex;
+            gap: 8px;
+        }
+
+        .tag {
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+        }
+
+        .tag-canteen {
+            background: #e6f3ff;
+            color: #0984e3;
+        }
+
+        .stall-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .edit-btn, .delete-btn {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .edit-btn {
+            background: #fdcb6e;
+            color: #fff;
+        }
+
+        .delete-btn {
+            background: #ff7675;
+            color: #fff;
+        }
+
+        .edit-btn:hover, .delete-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state .icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        /* 老虎机区域 */
+        .wheel-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .mode-selector {
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 20px 30px;
+            margin-bottom: 30px;
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .mode-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            color: #fff;
+        }
+
+        .mode-option input {
+            width: 18px;
+            height: 18px;
+            accent-color: #f39c12;
+        }
+
+        .mode-option label {
+            cursor: pointer;
+        }
+
+        .category-selector {
+            display: none;
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 20px 30px;
+            margin-bottom: 30px;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .category-selector.show {
+            display: flex;
+        }
+
+        .category-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #fff;
+        }
+
+        .category-group select {
+            padding: 10px 15px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 10px;
+            font-size: 1rem;
+            outline: none;
+            min-width: 150px;
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+        }
+
+        .category-group select option {
+            background: #1a1a2e;
+            color: #fff;
+        }
+
+        .no-repeat-toggle {
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 15px 25px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #fff;
+        }
+
+        .no-repeat-toggle input {
+            width: 20px;
+            height: 20px;
+            accent-color: #f39c12;
+        }
+
+        .stats {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 15px 25px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            color: #fff;
+            text-align: center;
+        }
+
+        .stat-item .value {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .stat-item .label {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+
+        .remaining-info {
+            color: #f39c12;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+        }
+
+        .remaining-info.warning {
+            color: #ff6b6b;
+        }
+
+        /* 老虎机主体 */
+        .slot-machine {
+            background: linear-gradient(180deg, #2c2c2c 0%, #1a1a1a 100%);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 
+                0 0 0 4px #444,
+                0 0 0 8px #222,
+                0 20px 60px rgba(0,0,0,0.5),
+                inset 0 2px 10px rgba(255,255,255,0.1);
+            position: relative;
+        }
+
+        .slot-machine::before {
+            content: '🎰 LUCKY SPIN';
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, #f39c12, #e74c3c);
+            padding: 8px 25px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(243, 156, 18, 0.4);
+        }
+
+        /* 装饰灯 */
+        .lights {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+        }
+
+        .light {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #333;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .light.active {
+            background: #f39c12;
+            box-shadow: 0 0 10px #f39c12, 0 0 20px #f39c12;
+        }
+
+        .light:nth-child(odd).active {
+            background: #e74c3c;
+            box-shadow: 0 0 10px #e74c3c, 0 0 20px #e74c3c;
+        }
+
+        /* 滚筒容器 */
+        .reels-container {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .reel {
+            width: 200px;
+            height: 280px;
+            background: linear-gradient(180deg, #0a0a0a 0%, #1a1a1a 50%, #0a0a0a 100%);
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 
+                inset 0 0 30px rgba(0,0,0,0.8),
+                0 0 0 3px #333,
+                0 0 0 6px #1a1a1a;
+        }
+
+        /* 滚筒条纹背景 */
+        .reel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 138px,
+                rgba(255,255,255,0.03) 138px,
+                rgba(255,255,255,0.03) 140px
+            );
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* 中心高亮框 */
+        .reel-highlight {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 180px;
+            height: 80px;
+            border: 3px solid #f39c12;
+            border-radius: 10px;
+            background: rgba(243, 156, 18, 0.1);
+            z-index: 5;
+            pointer-events: none;
+            box-shadow: 0 0 20px rgba(243, 156, 18, 0.5);
+        }
+
+        .reel-highlight::before,
+        .reel-highlight::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 20px;
+            background: linear-gradient(to bottom, rgba(10,10,10,0.9), transparent);
+        }
+
+        .reel-highlight::before {
+            top: -23px;
+        }
+
+        .reel-highlight::after {
+            bottom: -23px;
+            background: linear-gradient(to top, rgba(10,10,10,0.9), transparent);
+        }
+
+        /* 滚筒内容 */
+        .reel-content {
+            position: absolute;
+            width: 100%;
+            left: 0;
+        }
+
+        .reel-item {
+            height: 140px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            transition: all 0.05s;
+        }
+
+        .reel-item-inner {
+            background: linear-gradient(135deg, #3a3a3a 0%, #2a2a2a 100%);
+            border-radius: 10px;
+            padding: 15px 10px;
+            text-align: center;
+            width: 160px;
+            border: 2px solid #444;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        .reel-item.highlight .reel-item-inner {
+            border-color: #f39c12;
+            box-shadow: 0 0 20px rgba(243, 156, 18, 0.5);
+        }
+
+        .reel-item-name {
+            color: #fff;
+            font-size: 0.9rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        .reel-item-tags {
+            display: flex;
+            gap: 5px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .reel-item-tag {
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 10px;
+        }
+
+        .reel-item-tag.canteen {
+            background: #0984e3;
+            color: #fff;
+        }
+
+        /* 空状态滚筒 */
+        .reel-empty {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: #666;
+        }
+
+        .reel-empty .icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+
+        /* 按钮区域 */
+        .spin-btn {
+            padding: 18px 80px;
+            background: linear-gradient(135deg, #f39c12, #e74c3c);
+            color: #fff;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(243, 156, 18, 0.4);
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .spin-btn:hover:not(:disabled) {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 12px 35px rgba(243, 156, 18, 0.5);
+        }
+
+        .spin-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 0.8; }
+        }
+
+        .reset-btn {
+            margin-top: 15px;
+            padding: 10px 30px;
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .reset-btn:hover {
+            background: rgba(255,255,255,0.2);
+            border-color: #f39c12;
+        }
+
+        /* 结果显示 */
+        .result-display {
+            display: none;
+            background: linear-gradient(135deg, #f39c12, #e74c3c);
+            border-radius: 20px;
+            padding: 40px;
+            margin-top: 30px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(243, 156, 18, 0.4);
+            animation: resultPop 0.5s ease;
+        }
+
+        .result-display.show {
+            display: block;
+        }
+
+        @keyframes resultPop {
+            0% { transform: scale(0.5); opacity: 0; }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .result-display h2 {
+            color: #fff;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+        }
+
+        .result-name {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #fff;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .result-tags {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 25px;
+        }
+
+        .result-tags .tag {
+            font-size: 1rem;
+            padding: 8px 15px;
+            background: rgba(255,255,255,0.2);
+            color: #fff;
+        }
+
+        .again-btn {
+            padding: 15px 40px;
+            background: #fff;
+            color: #e74c3c;
+            border: none;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .again-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+
+        /* 模态框 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #fff;
+            border-radius: 20px;
+            padding: 30px;
+            width: 90%;
+            max-width: 450px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .modal-header h3 {
+            color: #333;
+            font-size: 1.3rem;
+        }
+
+        .close-btn {
+            width: 35px;
+            height: 35px;
+            border: none;
+            background: #f0f0f0;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .close-btn:hover {
+            background: #e0e0e0;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #666;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            border-color: #667eea;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .submit-btn {
+            flex: 1;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .cancel-btn {
+            flex: 1;
+            padding: 12px;
+            background: #f0f0f0;
+            color: #666;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .cancel-btn:hover {
+            background: #e0e0e0;
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .reel {
+                width: 160px;
+                height: 220px;
+            }
+
+            .reel-highlight {
+                width: 145px;
+                height: 65px;
+            }
+
+            .reel-item {
+                height: 110px;
+            }
+
+            .reel-item-inner {
+                width: 130px;
+                padding: 10px 8px;
+            }
+
+            .reel-item-name {
+                font-size: 0.8rem;
+            }
+
+            .spin-btn {
+                padding: 15px 50px;
+                font-size: 1.2rem;
+            }
+
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .slot-machine {
+                padding: 20px 15px;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .reel {
+                width: 140px;
+                height: 180px;
+            }
+
+            .reel-highlight {
+                width: 125px;
+                height: 55px;
+            }
+
+            .reel-item {
+                height: 90px;
+            }
+
+            .reel-item-inner {
+                width: 115px;
+                padding: 8px 6px;
+            }
+
+            .reel-item-name {
+                font-size: 0.75rem;
+            }
+
+            .reel-item-tag {
+                font-size: 0.6rem;
+                padding: 1px 4px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎰 今天吃什么决策器</h1>
+
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="wheel">🎰 老虎机抽奖</button>
+            <button class="tab-btn" data-tab="manage">⚙️ 数据管理</button>
+        </div>
+
+        <!-- 抽奖转盘页面 -->
+        <div class="tab-content active" id="wheel">
+            <div class="wheel-section">
+                <div class="stats">
+                    <div class="stat-item">
+                        <div class="value" id="totalCount">0</div>
+                        <div class="label">窗口总数</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="value" id="categoryCount">0</div>
+                        <div class="label">当前筛选</div>
+                    </div>
+                </div>
+
+                <div class="mode-selector">
+                    <div class="mode-option">
+                        <input type="radio" name="mode" value="all" id="modeAll" checked>
+                        <label for="modeAll">🎲 全部随机</label>
+                    </div>
+                    <div class="mode-option">
+                        <input type="radio" name="mode" value="category" id="modeCategory">
+                        <label for="modeCategory">🎯 按食堂筛选</label>
+                    </div>
+                </div>
+
+                <div class="category-selector" id="categorySelector">
+                    <div class="category-group">
+                        <label>选择食堂:</label>
+                        <select id="filterCanteen">
+                            <option value="">全部食堂</option>
+                            <option value="5食堂">5食堂</option>
+                            <option value="6食堂">6食堂</option>
+                            <option value="7食堂">7食堂</option>
+                            <option value="8食堂">8食堂</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="no-repeat-toggle">
+                    <input type="checkbox" id="noRepeat">
+                    <label for="noRepeat">🔄 不重复抽取（直到全部抽完）</label>
+                </div>
+
+                <div class="remaining-info" id="remainingInfo"></div>
+
+                <!-- 老虎机主体 -->
+                <div class="slot-machine" id="slotMachine">
+                    <div class="lights" id="lights">
+                        <div class="light"></div>
+                        <div class="light"></div>
+                        <div class="light"></div>
+                        <div class="light"></div>
+                        <div class="light"></div>
+                        <div class="light"></div>
+                        <div class="light"></div>
+                        <div class="light"></div>
+                        <div class="light"></div>
+                    </div>
+                    <div class="reels-container" id="reelsContainer">
+                        <!-- 滚筒由JS生成 -->
+                    </div>
+                    <button class="spin-btn" id="spinBtn">🎲 开始抽奖</button>
+                    <button class="reset-btn" id="resetBtn" style="display: none;">🔄 重置抽取记录</button>
+                </div>
+
+                <div class="result-display" id="resultDisplay">
+                    <h2>🎉 恭喜抽中</h2>
+                    <div class="result-name" id="resultName"></div>
+                    <div class="result-tags" id="resultTags"></div>
+                    <button class="again-btn" id="againBtn">🎲 再来一次</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 数据管理页面 -->
+        <div class="tab-content" id="manage">
+            <div class="management-panel">
+                <div class="panel-header">
+                    <h2 class="panel-title">🍜 食堂窗口管理</h2>
+                    <button class="add-btn" id="addBtn">+ 添加窗口</button>
+                </div>
+
+                <div class="filters">
+                    <div class="filter-group">
+                        <label>筛选食堂:</label>
+                        <select id="manageFilterCanteen">
+                            <option value="">全部食堂</option>
+                            <option value="5食堂">5食堂</option>
+                            <option value="6食堂">6食堂</option>
+                            <option value="7食堂">7食堂</option>
+                            <option value="8食堂">8食堂</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="stall-list" id="stallList">
+                    <div class="empty-state" id="emptyState">
+                        <div class="icon">📋</div>
+                        <p>暂无食堂窗口</p>
+                        <p style="font-size: 0.9rem;">点击上方"添加窗口"开始</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 添加/编辑模态框 -->
+    <div class="modal" id="stallModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">添加食堂窗口</h3>
+                <button class="close-btn" id="closeModal">&times;</button>
+            </div>
+            <form id="stallForm">
+                <div class="form-group">
+                    <label>窗口名称 *</label>
+                    <input type="text" id="stallName" placeholder="例如：泡泡鱼" required>
+                </div>
+                <div class="form-group">
+                    <label>食堂位置 *</label>
+                    <select id="stallCanteen" required>
+                        <option value="">请选择</option>
+                        <option value="5食堂">5食堂</option>
+                        <option value="6食堂">6食堂</option>
+                        <option value="7食堂">7食堂</option>
+                        <option value="8食堂">8食堂</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="cancel-btn" id="cancelBtn">取消</button>
+                    <button type="submit" class="submit-btn">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // 数据存储
+        const STORAGE_KEY = 'canteenWheelData';
+        const HISTORY_KEY = 'canteenWheelHistory';
+        
+        // 默认数据 - 71个食堂窗口
+        const defaultStalls = [
+            // 5食堂 (22个)
+            { id: 1, name: '喜翻拌麻酱麻辣拌', canteen: '5食堂' },
+            { id: 2, name: '牛肉鲜切滚锅生烫', canteen: '5食堂' },
+            { id: 3, name: '旋转小火锅', canteen: '5食堂' },
+            { id: 4, name: '巴比babi', canteen: '5食堂' },
+            { id: 5, name: '烤鸭泡饭', canteen: '5食堂' },
+            { id: 6, name: '铁锅炒鸡', canteen: '5食堂' },
+            { id: 7, name: '绝味黑鸭煲', canteen: '5食堂' },
+            { id: 8, name: '姐弟俩土豆粉', canteen: '5食堂' },
+            { id: 9, name: '谷香粥遇饼', canteen: '5食堂' },
+            { id: 10, name: '贰姑娘淮南牛肉汤', canteen: '5食堂' },
+            { id: 11, name: '软fufu滑蛋屋', canteen: '5食堂' },
+            { id: 12, name: '把子肉', canteen: '5食堂' },
+            { id: 13, name: '湘御厨辣椒炒肉', canteen: '5食堂' },
+            { id: 14, name: '八大碗浇头面', canteen: '5食堂' },
+            { id: 15, name: '鲁小七手工水饺', canteen: '5食堂' },
+            { id: 16, name: '兰州牛肉面臊子刀削面', canteen: '5食堂' },
+            { id: 17, name: '枣糕九阳豆花', canteen: '5食堂' },
+            { id: 18, name: '暖心营养汤', canteen: '5食堂' },
+            { id: 19, name: '科桥小厨', canteen: '5食堂' },
+            { id: 20, name: '味·江南', canteen: '5食堂' },
+            { id: 21, name: '飞叔生炸', canteen: '5食堂' },
+            { id: 22, name: 'KFC', canteen: '5食堂' },
+            // 6食堂 (19个)
+            { id: 23, name: '六食堂夜市（烧烤）', canteen: '6食堂' },
+            { id: 24, name: '自选称菜', canteen: '6食堂' },
+            { id: 25, name: '小厨娘私房菜', canteen: '6食堂' },
+            { id: 26, name: '铁板演义土豆粉', canteen: '6食堂' },
+            { id: 27, name: '鲁老爷焖面', canteen: '6食堂' },
+            { id: 28, name: '大哈恰饭湘菜小炒', canteen: '6食堂' },
+            { id: 29, name: '南翔汤包', canteen: '6食堂' },
+            { id: 30, name: '糖水粥铺', canteen: '6食堂' },
+            { id: 31, name: '炒饭炒面/石磨肠粉/薄皮蒸饺/千里香馄饨', canteen: '6食堂' },
+            { id: 32, name: '千味好面', canteen: '6食堂' },
+            { id: 33, name: '铁锅炒鸡', canteen: '6食堂' },
+            { id: 34, name: '辣椒炒肉', canteen: '6食堂' },
+            { id: 35, name: '黄焖鸡米饭', canteen: '6食堂' },
+            { id: 36, name: '阿满烤鸭', canteen: '6食堂' },
+            { id: 37, name: '烧卤家族', canteen: '6食堂' },
+            { id: 38, name: '牛宝堡', canteen: '6食堂' },
+            { id: 39, name: '南昌拌粉瓦罐汤', canteen: '6食堂' },
+            { id: 40, name: '青海拉面', canteen: '6食堂' },
+            { id: 41, name: '滋补源药膳鸡', canteen: '6食堂' },
+            // 7食堂 (14个)
+            { id: 42, name: '军哥精品快餐', canteen: '7食堂' },
+            { id: 43, name: '掉渣饼肠粉', canteen: '7食堂' },
+            { id: 44, name: '螺当铺螺蛳粉', canteen: '7食堂' },
+            { id: 45, name: '酷堡王', canteen: '7食堂' },
+            { id: 46, name: '泡泡鱼', canteen: '7食堂' },
+            { id: 47, name: '猪角-猪脚饭大王', canteen: '7食堂' },
+            { id: 48, name: '杂粮煎饼', canteen: '7食堂' },
+            { id: 49, name: '牛百碗小面', canteen: '7食堂' },
+            { id: 50, name: '沙县小吃', canteen: '7食堂' },
+            { id: 51, name: '烤鸭泡饭', canteen: '7食堂' },
+            { id: 52, name: '大碗面', canteen: '7食堂' },
+            { id: 53, name: '烤盘饭', canteen: '7食堂' },
+            { id: 54, name: '港式罐罐炖肉', canteen: '7食堂' },
+            { id: 55, name: '麻辣烫', canteen: '7食堂' },
+            // 8食堂 (16个)
+            { id: 56, name: '石锅拌饭', canteen: '8食堂' },
+            { id: 57, name: '淮南牛肉汤', canteen: '8食堂' },
+            { id: 58, name: '可鱼可饭', canteen: '8食堂' },
+            { id: 59, name: '卤汁饭', canteen: '8食堂' },
+            { id: 60, name: '千里香馄饨', canteen: '8食堂' },
+            { id: 61, name: '特色炒饭', canteen: '8食堂' },
+            { id: 62, name: '手工鲜肉包', canteen: '8食堂' },
+            { id: 63, name: '家之味快餐', canteen: '8食堂' },
+            { id: 64, name: '鲍汁香辣虾', canteen: '8食堂' },
+            { id: 65, name: '香港烧腊饭', canteen: '8食堂' },
+            { id: 66, name: '湘味小厨', canteen: '8食堂' },
+            { id: 67, name: '羊杂面', canteen: '8食堂' },
+            { id: 68, name: '生烫牛肉米线', canteen: '8食堂' },
+            { id: 69, name: '爆大气麻辣烫', canteen: '8食堂' },
+            { id: 70, name: '常熟炒浇面', canteen: '8食堂' },
+            { id: 71, name: '中式炸鸡', canteen: '8食堂' }
+        ];
+
+        // 状态变量
+        let stalls = [];
+        let editingId = null;
+        let isSpinning = false;
+        let drawnStalls = [];
+        let currentReelPositions = [];
+
+        // DOM 元素
+        const reelsContainer = document.getElementById('reelsContainer');
+        const spinBtn = document.getElementById('spinBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const resultDisplay = document.getElementById('resultDisplay');
+        const resultName = document.getElementById('resultName');
+        const resultTags = document.getElementById('resultTags');
+        const againBtn = document.getElementById('againBtn');
+        const stallList = document.getElementById('stallList');
+        const emptyState = document.getElementById('emptyState');
+        const stallModal = document.getElementById('stallModal');
+        const stallForm = document.getElementById('stallForm');
+        const modalTitle = document.getElementById('modalTitle');
+        const totalCount = document.getElementById('totalCount');
+        const categoryCount = document.getElementById('categoryCount');
+        const remainingInfo = document.getElementById('remainingInfo');
+        const lights = document.querySelectorAll('.light');
+
+        // 初始化
+        function init() {
+            loadData();
+            renderReels();
+            renderStallList();
+            updateStats();
+            setupEventListeners();
+            startLightAnimation();
+        }
+
+        // 加载数据
+        // 数据版本号
+        const DATA_VERSION = 2;
+
+        function loadData() {
+            const stored = localStorage.getItem(STORAGE_KEY);
+            const storedVersion = localStorage.getItem('canteenWheelVersion');
+            
+            if (stored) {
+                stalls = JSON.parse(stored);
+                // 检测是否为旧数据（包含cuisine字段或数量少于50）
+                const hasOldFormat = stalls.some(s => s.hasOwnProperty('cuisine'));
+                const isOldData = stalls.length < 50;
+                
+                if (hasOldFormat || isOldData) {
+                    console.log('检测到旧数据，自动更新为新数据');
+                    stalls = [...defaultStalls];
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(stalls));
+                    localStorage.setItem('canteenWheelVersion', DATA_VERSION);
+                    localStorage.removeItem(HISTORY_KEY);
+                }
+            } else {
+                stalls = [...defaultStalls];
+                saveData();
+                localStorage.setItem('canteenWheelVersion', DATA_VERSION);
+            }
+
+            const history = localStorage.getItem(HISTORY_KEY);
+            if (history) {
+                drawnStalls = JSON.parse(history);
+            }
+        }
+
+        // 保存数据
+        function saveData() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(stalls));
+        }
+
+        // 保存历史记录
+        function saveHistory() {
+            localStorage.setItem(HISTORY_KEY, JSON.stringify(drawnStalls));
+        }
+
+        // 灯动画
+        function startLightAnimation() {
+            let lightIndex = 0;
+            setInterval(() => {
+                if (!isSpinning) {
+                    lights.forEach((light, i) => {
+                        light.classList.toggle('active', i === lightIndex);
+                    });
+                    lightIndex = (lightIndex + 1) % lights.length;
+                }
+            }, 150);
+        }
+
+        // 设置事件监听
+        function setupEventListeners() {
+            // Tab 切换
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                    btn.classList.add('active');
+                    document.getElementById(btn.dataset.tab).classList.add('active');
+                });
+            });
+
+            // 模式切换
+            document.querySelectorAll('input[name="mode"]').forEach(radio => {
+                radio.addEventListener('change', (e) => {
+                    const selector = document.getElementById('categorySelector');
+                    if (e.target.value === 'category') {
+                        selector.classList.add('show');
+                    } else {
+                        selector.classList.remove('show');
+                    }
+                    document.getElementById('filterCanteen').value = '';
+                    renderReels();
+                    updateStats();
+                });
+            });
+
+            // 筛选变化
+            document.getElementById('filterCanteen').addEventListener('change', () => {
+                renderReels();
+                updateStats();
+            });
+
+            // 管理页面筛选
+            document.getElementById('manageFilterCanteen').addEventListener('change', renderStallList);
+
+            // 不重复抽取切换
+            document.getElementById('noRepeat').addEventListener('change', (e) => {
+                if (e.target.checked) {
+                    drawnStalls = [];
+                    saveHistory();
+                }
+                updateStats();
+            });
+
+            // 旋转按钮
+            spinBtn.addEventListener('click', spin);
+
+            // 再来一次
+            againBtn.addEventListener('click', () => {
+                resultDisplay.classList.remove('show');
+                spin();
+            });
+
+            // 重置
+            resetBtn.addEventListener('click', () => {
+                drawnStalls = [];
+                saveHistory();
+                updateStats();
+            });
+
+            // 添加窗口
+            document.getElementById('addBtn').addEventListener('click', () => {
+                editingId = null;
+                modalTitle.textContent = '添加食堂窗口';
+                stallForm.reset();
+                stallModal.classList.add('show');
+            });
+
+            // 关闭模态框
+            document.getElementById('closeModal').addEventListener('click', () => {
+                stallModal.classList.remove('show');
+            });
+
+            document.getElementById('cancelBtn').addEventListener('click', () => {
+                stallModal.classList.remove('show');
+            });
+
+            // 提交表单
+            stallForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = document.getElementById('stallName').value.trim();
+                const canteen = document.getElementById('stallCanteen').value;
+
+                if (!name || !canteen) {
+                    alert('请填写完整信息');
+                    return;
+                }
+
+                if (editingId) {
+                    const index = stalls.findIndex(s => s.id === editingId);
+                    if (index !== -1) {
+                        stalls[index] = { id: editingId, name, canteen };
+                    }
+                } else {
+                    const newId = Math.max(0, ...stalls.map(s => s.id)) + 1;
+                    stalls.push({ id: newId, name, canteen });
+                }
+
+                saveData();
+                renderStallList();
+                renderReels();
+                updateStats();
+                stallModal.classList.remove('show');
+            });
+
+            // 点击模态框外部关闭
+            stallModal.addEventListener('click', (e) => {
+                if (e.target === stallModal) {
+                    stallModal.classList.remove('show');
+                }
+            });
+        }
+
+        // 获取当前筛选后的数据
+        function getFilteredStalls() {
+            let filtered = [...stalls];
+
+            if (document.getElementById('modeCategory').checked) {
+                const canteen = document.getElementById('filterCanteen').value;
+
+                if (canteen) {
+                    filtered = filtered.filter(s => s.canteen === canteen);
+                }
+            }
+
+            return filtered;
+        }
+
+        // 创建滚筒项目HTML
+        function createReelItemHTML(stall) {
+            return `
+                <div class="reel-item-inner">
+                    <div class="reel-item-name">${stall.name}</div>
+                    <div class="reel-item-tags">
+                        <span class="reel-item-tag canteen">${stall.canteen}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 渲染滚筒
+        function renderReels() {
+            const filtered = getFilteredStalls();
+            reelsContainer.innerHTML = '';
+
+            if (filtered.length === 0) {
+                reelsContainer.innerHTML = `
+                    <div class="reel">
+                        <div class="reel-empty">
+                            <div class="icon">🍴</div>
+                            <div>暂无数据</div>
+                        </div>
+                    </div>
+                `;
+                spinBtn.disabled = true;
+                return;
+            }
+
+            spinBtn.disabled = false;
+
+            // 清除历史中不在当前筛选中的项
+            if (document.getElementById('noRepeat').checked) {
+                drawnStalls = drawnStalls.filter(id => filtered.some(s => s.id === id));
+                saveHistory();
+            }
+
+            // 创建一个滚筒展示所有选项
+            const reel = document.createElement('div');
+            reel.className = 'reel';
+            reel.id = 'mainReel';
+
+            // 复制数据用于循环
+            const reelData = [...filtered, ...filtered, ...filtered];
+            currentReelPositions = [];
+
+            const content = document.createElement('div');
+            content.className = 'reel-content';
+            content.id = 'reelContent';
+
+            reelData.forEach((stall, index) => {
+                const item = document.createElement('div');
+                item.className = 'reel-item';
+                item.dataset.index = index;
+                item.dataset.stallId = stall.id;
+                item.innerHTML = createReelItemHTML(stall);
+                content.appendChild(item);
+            });
+
+            reel.appendChild(content);
+
+            // 添加高亮框
+            const highlight = document.createElement('div');
+            highlight.className = 'reel-highlight';
+            reel.appendChild(highlight);
+
+            reelsContainer.appendChild(reel);
+
+            // 初始化位置
+            const itemHeight = 140;
+            content.style.transform = `translateY(${-itemHeight}px)`;
+            currentReelPositions = [-itemHeight];
+        }
+
+        // 更新统计
+        function updateStats() {
+            totalCount.textContent = stalls.length;
+            const filtered = getFilteredStalls();
+            categoryCount.textContent = filtered.length;
+
+            const noRepeat = document.getElementById('noRepeat').checked;
+            const remaining = filtered.length - drawnStalls.filter(id => filtered.some(s => s.id === id)).length;
+
+            if (noRepeat && filtered.length > 0) {
+                remainingInfo.style.display = 'block';
+                remainingInfo.textContent = `剩余 ${remaining} 个未抽取`;
+                remainingInfo.className = 'remaining-info' + (remaining <= 3 ? ' warning' : '');
+                resetBtn.style.display = drawnStalls.length > 0 ? 'inline-block' : 'none';
+            } else {
+                remainingInfo.style.display = 'none';
+                resetBtn.style.display = 'none';
+            }
+
+            if (remaining === 0 && noRepeat) {
+                spinBtn.disabled = true;
+            }
+        }
+
+        // 渲染窗口列表
+        function renderStallList() {
+            const canteenFilter = document.getElementById('manageFilterCanteen').value;
+
+            let filtered = [...stalls];
+
+            if (canteenFilter) {
+                filtered = filtered.filter(s => s.canteen === canteenFilter);
+            }
+
+            const cards = stallList.querySelectorAll('.stall-card');
+            cards.forEach(c => c.remove());
+
+            if (filtered.length === 0) {
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+
+            filtered.forEach(stall => {
+                const card = document.createElement('div');
+                card.className = 'stall-card';
+                card.innerHTML = `
+                    <div class="stall-info">
+                        <h3>${stall.name}</h3>
+                        <div class="tags">
+                            <span class="tag tag-canteen">${stall.canteen}</span>
+                        </div>
+                    </div>
+                    <div class="stall-actions">
+                        <button class="edit-btn" data-id="${stall.id}">编辑</button>
+                        <button class="delete-btn" data-id="${stall.id}">删除</button>
+                    </div>
+                `;
+                stallList.appendChild(card);
+
+                card.querySelector('.edit-btn').addEventListener('click', () => {
+                    editingId = stall.id;
+                    modalTitle.textContent = '编辑食堂窗口';
+                    document.getElementById('stallName').value = stall.name;
+                    document.getElementById('stallCanteen').value = stall.canteen;
+                    stallModal.classList.add('show');
+                });
+
+                card.querySelector('.delete-btn').addEventListener('click', () => {
+                    if (confirm(`确定删除 "${stall.name}" 吗？`)) {
+                        stalls = stalls.filter(s => s.id !== stall.id);
+                        saveData();
+                        renderStallList();
+                        renderReels();
+                        updateStats();
+                    }
+                });
+            });
+        }
+
+        // 滚动动画
+        function spin() {
+            if (isSpinning) return;
+
+            const filtered = getFilteredStalls();
+            if (filtered.length === 0) return;
+
+            let availableStalls = filtered;
+
+            if (document.getElementById('noRepeat').checked) {
+                availableStalls = filtered.filter(s => !drawnStalls.includes(s.id));
+                if (availableStalls.length === 0) {
+                    alert('所有窗口都已抽取完毕，请点击重置');
+                    return;
+                }
+            }
+
+            isSpinning = true;
+            spinBtn.disabled = true;
+            resultDisplay.classList.remove('show');
+
+            // 随机选择
+            const selected = availableStalls[Math.floor(Math.random() * availableStalls.length)];
+            const selectedIndex = filtered.indexOf(selected);
+
+            // 加速所有灯
+            lights.forEach(light => light.classList.add('active'));
+
+            const reelContent = document.getElementById('reelContent');
+            const items = reelContent.querySelectorAll('.reel-item');
+            const itemHeight = 140;
+            const filteredLength = filtered.length;
+
+            // 计算目标位置 (中间一组数据的对应位置)
+            const targetIndex = filteredLength + selectedIndex;
+            const targetY = -targetIndex * itemHeight;
+
+            // 添加随机偏移量，让结果停在中间附近
+            const randomOffset = (Math.random() - 0.5) * (itemHeight * 0.3);
+            const finalTargetY = targetY + randomOffset;
+
+            // 总滚动距离
+            const startY = parseFloat(reelContent.style.transform.replace('translateY(', '').replace('px)', '')) || 0;
+            const totalDistance = finalTargetY - startY + (filteredLength * 3 * itemHeight); // 多滚几圈
+
+            const duration = 4000;
+            const startTime = performance.now();
+            let lastTime = startTime;
+
+            function animate(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+
+                // ease-out 缓动 (先快后慢)
+                const easeOut = 1 - Math.pow(1 - progress, 4);
+
+                // 速度曲线：开始快，中间稳定，最后慢
+                let speed;
+                if (progress < 0.7) {
+                    speed = easeOut * 1.2;
+                } else {
+                    speed = easeOut;
+                }
+
+                const currentY = startY - (totalDistance * speed);
+                reelContent.style.transform = `translateY(${currentY}px)`;
+
+                // 滚动时随机高亮
+                if (isSpinning) {
+                    items.forEach(item => item.classList.remove('highlight'));
+                    const currentIndex = Math.round(Math.abs(currentY) / itemHeight) % items.length;
+                    if (items[currentIndex]) {
+                        items[currentIndex].classList.add('highlight');
+                    }
+                }
+
+                if (progress < 1) {
+                    lastTime = currentTime;
+                    requestAnimationFrame(animate);
+                } else {
+                    // 结束
+                    isSpinning = false;
+                    spinBtn.disabled = false;
+
+                    // 停止在正确位置
+                    reelContent.style.transform = `translateY(${finalTargetY}px)`;
+
+                    // 高亮最终结果
+                    items.forEach(item => item.classList.remove('highlight'));
+                    const finalIndex = (filteredLength + selectedIndex) % items.length;
+                    if (items[finalIndex]) {
+                        items[finalIndex].classList.add('highlight');
+                    }
+
+                    // 显示结果
+                    showResult(selected);
+                }
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        // 显示结果
+        function showResult(stall) {
+            resultName.textContent = stall.name;
+            resultTags.innerHTML = `
+                <span class="tag">${stall.canteen}</span>
+            `;
+            resultDisplay.classList.add('show');
+
+            if (document.getElementById('noRepeat').checked) {
+                drawnStalls.push(stall.id);
+                saveHistory();
+                updateStats();
+            }
+        }
+
+        // 启动
+        init();
+    </script>
+</body>
+</html>
